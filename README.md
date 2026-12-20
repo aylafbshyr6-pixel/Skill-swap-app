@@ -6,7 +6,7 @@ A bilingual (English / Arabic with RTL support), non-monetary peer-to-peer skill
 
 - **Live Web App (Netlify):** https://regal-kulfi-cad244.netlify.app
 - **Figma Prototype:** https://www.figma.com/design/hebajQiAGT7vLTx9ANowFf/Skill-Swap?node-id=0-1&m=dev&t=jnVbEllkeOntjO2F-1
-- **GitHub Repository:** [Add your GitHub repository URL here]
+- **GitHub Repository:** [https://github.com/aylafbshyr6-pixel/Skill-swap-app]
 - **Demo Video (2–3 min):** [https://youtu.be/Qs5NMZAP_F4
 ## Project Structure
 
