@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skill Swap System — Umm Al-Qura · HCI 2011</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content" data-i18n="skipToContent">Skip to main content</a>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand-block">
+        <div class="brand-mark" aria-hidden="true">⇄</div>
+        <div>
+          <div class="brand-title" data-i18n="brandTitle">Skill Swap</div>
+          <div class="brand-sub" data-i18n="brandSub">Umm Al-Qura · HCI 2011</div>
+        </div>
+      </div>
+
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <button type="button" class="nav-btn active" data-route="discover">
+          <span data-i18n="navDiscover">Discover</span>
+        </button>
+        <button type="button" class="nav-btn" data-route="requests">
+          <span data-i18n="navRequests">Requests</span>
+          <span class="badge" id="requests-badge">0</span>
+        </button>
+        <button type="button" class="nav-btn" data-route="schedule">
+          <span data-i18n="navSchedule">My schedule</span>
+        </button>
+        <button type="button" class="nav-btn" data-route="profile">
+          <span data-i18n="navProfile">Profile</span>
+        </button>
+        <button type="button" class="nav-btn ghost-auth" data-route="auth" id="nav-auth-btn">
+          <span data-i18n="navAuth">Sign in / Sign up</span>
+        </button>
+      </nav>
+
+      <div class="utility-actions">
+        <button type="button" class="util-btn" id="lang-toggle-btn" aria-label="Toggle language">
+          🌐 <span id="lang-label">العربية</span>
+        </button>
+        <button type="button" class="util-btn" id="hc-toggle-btn" aria-pressed="false">
+          ◐ <span data-i18n="highContrast">High contrast</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <section class="kpi-strip" aria-label="Platform summary">
+    <div class="container kpi-inner">
+      <div class="skills-summary">
+        <div class="skill-row">
+          <span class="skill-row-label" data-i18n="youTeach">You teach</span>
+          <div class="chip-list" id="header-teach-chips"></div>
+        </div>
+        <div class="skill-row">
+          <span class="skill-row-label" data-i18n="youWant">You want</span>
+          <div class="chip-list" id="header-want-chips"></div>
+        </div>
+      </div>
+
+      <div class="kpi-cards">
+        <div class="kpi-card">
+          <div class="kpi-value" id="kpi-peers">0</div>
+          <div class="kpi-label" data-i18n="kpiPeers">peers available</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-value" id="kpi-skills">0</div>
+          <div class="kpi-label" data-i18n="kpiSkills">skills on offer</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-value">0</div>
+          <div class="kpi-label" data-i18n="kpiCost">riyals, always</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="live-region" class="sr-only" aria-live="polite"></div>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <main id="main-content" class="container main-content">
+    <!-- 1. DISCOVER / INTERACTIVE DASHBOARD -->
+    <section id="view-discover" class="view active" aria-labelledby="discover-heading">
+      <div class="dashboard-top-grid">
+        <div class="dash-stat-card">
+          <span class="dash-stat-title" data-i18n="statPending">Awaiting confirmation</span>
+          <strong class="dash-stat-num" id="dash-pending-count">0</strong>
+        </div>
+        <div class="dash-stat-card">
+          <span class="dash-stat-title" data-i18n="statConfirmed">Confirmed sessions</span>
+          <strong class="dash-stat-num" id="dash-confirmed-count">0</strong>
+        </div>
+        <div class="dash-stat-card">
+          <span class="dash-stat-title" data-i18n="statMutual">Mutual matches</span>
+          <strong class="dash-stat-num" id="dash-mutual-count">0</strong>
+        </div>
+        <div class="dash-stat-card">
+          <span class="dash-stat-title" data-i18n="statHours">Exchange hours</span>
+          <strong class="dash-stat-num" id="dash-hours-count">0h</strong>
+        </div>
+      </div>
+
+      <div class="hesitation-banner hidden" id="hesitation-banner" role="status">
+        <div>
+          <strong data-i18n="hesitationTitle">Need a faster match?</strong>
+          <p data-i18n="hesitationBody">We detected a pause while browsing. Try clearing extra filters or clicking "Mutual match" peers first.</p>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="reset-filters-banner-btn" data-i18n="resetFilters">Reset filters</button>
+      </div>
+
+      <div class="discover-layout">
+        <aside class="filters-panel" aria-label="Filters">
+          <div class="panel-header">
+            <h2 id="filters-heading" data-i18n="findPeer">Find a peer</h2>
+            <button type="button" class="link-btn" id="clear-filters-btn" data-i18n="clear">Clear</button>
+          </div>
+
+          <label class="field-label" for="search-input" data-i18n="searchLabel">Search peers or skills</label>
+          <input type="search" id="search-input" class="input" placeholder="Try &quot;Photography&quot; or &quot;Python&quot;" />
+
+          <div class="field-label" data-i18n="skillCategory">Skill they teach</div>
+          <div class="category-grid" id="category-buttons">
+            <button type="button" class="cat-btn active" data-cat="All" data-i18n="catAll">All</button>
+            <button type="button" class="cat-btn" data-cat="Tech" data-i18n="catTech">Tech</button>
+            <button type="button" class="cat-btn" data-cat="Design" data-i18n="catDesign">Design</button>
+            <button type="button" class="cat-btn" data-cat="Languages" data-i18n="catLang">Languages</button>
+            <button type="button" class="cat-btn" data-cat="Creative" data-i18n="catCreative">Creative</button>
+            <button type="button" class="cat-btn" data-cat="Academic" data-i18n="catAcademic">Academic</button>
+            <button type="button" class="cat-btn" data-cat="Life skills" data-i18n="catLife">Life skills</button>
+          </div>
+
+          <button type="button" class="disclosure-toggle" id="disclosure-toggle" aria-expanded="true">
+            <span data-i18n="fewerFilters">Fewer filters</span>
+            <span id="disclosure-icon">⌃</span>
+          </button>
+
+          <div class="disclosure-body" id="disclosure-body">
+            <label class="field-label" for="day-filter" data-i18n="freeOn">Free on</label>
+            <select id="day-filter" class="input">
+              <option value="Any" data-i18n="anyDay">Any day</option>
+              <option value="Sun">Sun</option>
+              <option value="Mon">Mon</option>
+              <option value="Tue">Tue</option>
+              <option value="Wed">Wed</option>
+              <option value="Thu">Thu</option>
+            </select>
+
+            <label class="field-label" for="mode-filter" data-i18n="sessionMode">Session format</label>
+            <select id="mode-filter" class="input">
+              <option value="Any" data-i18n="anyMode">Any format</option>
+              <option value="On campus" data-i18n="onCampus">On campus</option>
+              <option value="Online" data-i18n="online">Online</option>
+            </select>
+
+            <label class="checkbox-row">
+              <input type="checkbox" id="mutual-only-checkbox" />
+              <span data-i18n="mutualOnly">Mutual matches only</span>
+            </label>
+          </div>
+        </aside>
+
+        <div class="peers-column">
+          <div class="section-header-row">
+            <h1 id="discover-heading" data-i18n="peersOnCampus">Peers on campus</h1>
+            <span class="muted-count" id="peers-count-label">0 peers</span>
+          </div>
+          <div class="peers-grid" id="peers-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. REQUESTS -->
+    <section id="view-requests" class="view" aria-labelledby="requests-heading">
+      <div class="section-header-row">
+        <div>
+          <h1 id="requests-heading" data-i18n="requestsTitle">Swap requests</h1>
+          <p class="subtitle" data-i18n="requestsSub">Manage incoming peer requests and track outgoing swaps awaiting confirmation.</p>
+        </div>
+        <div class="segmented-tabs" role="tablist">
+          <button type="button" class="seg-btn active" data-req-tab="received">
+            <span data-i18n="received">Received</span> <span id="received-count">0</span>
+          </button>
+          <button type="button" class="seg-btn" data-req-tab="sent">
+            <span data-i18n="sent">Sent</span> <span id="sent-count">0</span>
+          </button>
+        </div>
+      </div>
+      <div id="requests-list" class="stack-list"></div>
+    </section>
+
+    <!-- 3. MY SCHEDULE -->
+    <section id="view-schedule" class="view" aria-labelledby="schedule-heading">
+      <div class="section-header-row">
+        <div>
+          <h1 id="schedule-heading" data-i18n="scheduleTitle">My schedule &amp; slot booking</h1>
+          <p class="subtitle" data-i18n="scheduleSub">Select an available slot with automatic conflict detection and unified booking states.</p>
+        </div>
+      </div>
+
+      <div class="legend-bar" aria-label="Slot legend">
+        <span class="legend-item"><i class="dot dot-available"></i> <span data-i18n="legendAvailable">Available</span></span>
+        <span class="legend-item"><i class="dot dot-selected"></i> <span data-i18n="legendSelected">Selected</span></span>
+        <span class="legend-item"><i class="dot dot-booked"></i> <span data-i18n="legendBooked">Booked</span></span>
+      </div>
+
+      <div class="schedule-grid">
+        <div class="card">
+          <h2 data-i18n="weeklySlots">Weekly slots</h2>
+          <div id="slots-matrix" class="slots-matrix"></div>
+        </div>
+
+        <div class="card booking-summary-card">
+          <h2 data-i18n="bookingSummary">Booking summary</h2>
+          <label class="field-label" for="booking-peer-select" data-i18n="choosePeer">Peer</label>
+          <select id="booking-peer-select" class="input"></select>
+
+          <label class="field-label" for="booking-skill-input" data-i18n="skillToLearn">Skill to exchange</label>
+          <input type="text" id="booking-skill-input" class="input" value="Photography ↔ Figma &amp; UI design" />
+
+          <div class="selected-slot-box" id="selected-slot-display" data-i18n="noSlotSelected">No slot selected yet.</div>
+          <div class="conflict-alert hidden" id="conflict-alert" role="alert"></div>
+
+          <button type="button" class="btn btn-primary full-width" id="confirm-slot-btn" data-i18n="confirmBooking">Confirm booking</button>
+
+          <hr class="divider" />
+          <h3 data-i18n="upcomingSessions">Scheduled sessions</h3>
+          <div id="sessions-list" class="stack-list compact"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. PROFILE -->
+    <section id="view-profile" class="view" aria-labelledby="profile-heading">
+      <div class="section-header-row">
+        <div>
+          <h1 id="profile-heading" data-i18n="profileTitle">Student profile</h1>
+          <p class="subtitle" data-i18n="profileSub">Update your academic details, teaching skills, learning goals, and accessibility settings.</p>
+        </div>
+      </div>
+
+      <form id="profile-form" class="card form-grid">
+        <div class="form-group">
+          <label class="field-label" for="profile-name" data-i18n="fullName">Full name</label>
+          <input type="text" id="profile-name" class="input" required />
+        </div>
+        <div class="form-group">
+          <label class="field-label" for="profile-major" data-i18n="majorYear">Major &amp; year</label>
+          <input type="text" id="profile-major" class="input" required />
+        </div>
+        <div class="form-group">
+          <label class="field-label" for="profile-teach" data-i18n="teachInputLabel">Skills you teach (comma-separated)</label>
+          <input type="text" id="profile-teach" class="input" required />
+        </div>
+        <div class="form-group">
+          <label class="field-label" for="profile-want" data-i18n="wantInputLabel">Skills you want to learn (comma-separated)</label>
+          <input type="text" id="profile-want" class="input" required />
+        </div>
+        <div class="form-group full-span">
+          <label class="field-label" for="profile-bio" data-i18n="bioLabel">Short bio</label>
+          <textarea id="profile-bio" class="input textarea" rows="3"></textarea>
+        </div>
+        <div class="form-actions full-span">
+          <button type="submit" class="btn btn-primary" data-i18n="saveProfile">Save profile</button>
+          <button type="button" class="btn btn-secondary" id="reset-demo-btn" data-i18n="resetDemo">Reset sample data</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 5. AUTH (SIGN IN / SIGN UP) -->
+    <section id="view-auth" class="view" aria-labelledby="auth-heading">
+      <div class="auth-card card">
+        <div class="segmented-tabs auth-tabs">
+          <button type="button" class="seg-btn active" id="tab-login" data-i18n="signIn">Sign in</button>
+          <button type="button" class="seg-btn" id="tab-signup" data-i18n="signUp">Create account</button>
+        </div>
+
+        <h1 id="auth-heading" data-i18n="authTitle">Umm Al-Qura University Account</h1>
+        <p class="subtitle" data-i18n="authSub">Sign in with your university email or create a new skill-swap profile.</p>
+
+        <form id="auth-form" class="stack-form">
+          <div id="signup-extra-fields" class="hidden stack-form">
+            <label class="field-label" for="auth-name" data-i18n="fullName">Full name</label>
+            <input type="text" id="auth-name" class="input" placeholder="Elaf Mohammed" />
+
+            <label class="field-label" for="auth-major" data-i18n="majorYear">Major &amp; year</label>
+            <input type="text" id="auth-major" class="input" placeholder="AI &amp; Computer Science · Year 2" />
+          </div>
+
+          <label class="field-label" for="auth-email" data-i18n="universityEmail">University email</label>
+          <input type="email" id="auth-email" class="input" value="s446017076@uqu.edu.sa" required />
+
+          <label class="field-label" for="auth-password" data-i18n="password">Password</label>
+          <input type="password" id="auth-password" class="input" value="••••••••" required />
+
+          <button type="submit" class="btn btn-primary full-width" id="auth-submit-btn" data-i18n="signIn">Sign in</button>
+        </form>
+
+        <div class="auth-status-box" id="auth-status-box"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Swap Request Modal -->
+  <dialog id="swap-modal" class="modal">
+    <form method="dialog" id="swap-modal-form" class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-peer-title">Request swap</h2>
+        <button type="button" class="icon-close" id="close-modal-btn" aria-label="Close">✕</button>
+      </div>
+      <label class="field-label" for="modal-slot-select" data-i18n="preferredSlot">Preferred time slot</label>
+      <select id="modal-slot-select" class="input"></select>
+
+      <label class="field-label" for="modal-note" data-i18n="noteLabel">Message to peer</label>
+      <textarea id="modal-note" class="input textarea" rows="3" placeholder="Hi! I can help with Python or Figma in exchange for a session."></textarea>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="cancel-modal-btn" data-i18n="cancel">Cancel</button>
+        <button type="submit" class="btn btn-primary" data-i18n="sendRequest">Send request</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
