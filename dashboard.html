@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Post-Launch UX Monitoring Dashboard — Skill Swap</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --text: #162032;
+      --muted: #5c6b82;
+      --primary: #1d4ed8;
+      --accent: #0f766e;
+      --warn: #b45309;
+      --border: #e2e8f0;
+    }
+    body.hc {
+      --bg: #0b0f17;
+      --card: #131a26;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --primary: #60a5fa;
+      --accent: #34d399;
+      --warn: #fbbf24;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+    }
+    .top {
+      display: flex; flex-wrap: wrap; gap: 12px;
+      justify-content: space-between; align-items: center;
+      margin-bottom: 18px;
+    }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; }
+    button, select {
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      padding: 8px 12px; border-radius: 10px; cursor: pointer; font-size: 14px;
+    }
+    button.primary { background: var(--primary); color: #fff; border-color: transparent; }
+    .grid {
+      display: grid; gap: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      margin-bottom: 16px;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px;
+    }
+    .label { color: var(--muted); font-size: 13px; margin-bottom: 6px; }
+    .val { font-size: 26px; font-weight: 700; }
+    .sub { color: var(--accent); font-size: 12px; margin-top: 4px; }
+    .two-col { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+    .bar-row { margin: 10px 0; }
+    .bar-head { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+    .track { height: 10px; background: var(--border); border-radius: 999px; overflow: hidden; }
+    .fill { height: 100%; background: var(--primary); }
+    .badge {
+      display: inline-block; padding: 4px 10px; border-radius: 999px;
+      font-size: 12px; background: rgba(29, 78, 216, 0.12); color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <div>
+      <h2 id="title" style="margin:0;">لوحة مراقبة تجربة المستخدم (Mock Data)</h2>
+      <span class="badge" id="tag">HCI 2011 • Phase 4 • غير مربوط بـ Firebase</span>
+    </div>
+    <div class="controls">
+      <select id="period">
+        <option value="7d">آخر 7 أيام</option>
+        <option value="30d">آخر 30 يوماً</option>
+      </select>
+      <button id="hcBtn">تباين عالٍ (High Contrast)</button>
+      <button class="primary" id="simBtn">محاكاة جلسة جديدة</button>
+      <button id="langBtn">EN / AR</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card"><div class="label" id="l1">نسبة إتمام المهام</div><div class="val" id="tcr">88%</div><div class="sub">+4% vs baseline</div></div>
+    <div class="card"><div class="label" id="l2">متوسط زمن المهمة</div><div class="val" id="tot">42s</div><div class="sub">-6s faster</div></div>
+    <div class="card"><div class="label" id="l3">درجة SUS المتحركة</div><div class="val" id="sus">81.5</div><div class="sub">Grade A-</div></div>
+    <div class="card"><div class="label" id="l4">تفعيل الواجهة التكيفية</div><div class="val" id="adp">19</div><div class="sub" id="adpSub">RTL / High-Contrast / Simplified</div></div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <h3 id="hDrop" style="margin-top:0;">شاشات التسرب (Drop-off Screens)</h3>
+      <div class="bar-row"><div class="bar-head"><span>Profile / Auth</span><span id="d1">14%</span></div><div class="track"><div class="fill" id="b1" style="width:14%"></div></div></div>
+      <div class="bar-row"><div class="bar-head"><span>Skill Swap Request</span><span id="d2">9%</span></div><div class="track"><div class="fill" id="b2" style="width:9%"></div></div></div>
+      <div class="bar-row"><div class="bar-head"><span>Browse / Filter</span><span id="d3">5%</span></div><div class="track"><div class="fill" id="b3" style="width:5%"></div></div></div>
+    </div>
+
+    <div class="card">
+      <h3 id="hAi" style="margin-top:0;">مؤشرات التفاعل والذكاء الاصطناعي</h3>
+      <p><strong id="errLbl">تكرار أخطاء النماذج:</strong> <span id="errVal">7</span></p>
+      <p><strong id="hesLbl">تنبيهات التردد / البطء (Dwell-time):</strong> <span id="hesVal">11</span></p>
+      <p><strong id="senLbl">مشاعر التقييمات:</strong> <span id="senVal">إيجابي 78% • محايد 15% • سلبي 7%</span></p>
+    </div>
+  </div>
+
+  <script>
+    const data = {
+      "7d":  { tcr: 88, tot: 42, sus: 81.5, adp: 19, d: [14, 9, 5], err: 7, hes: 11 },
+      "30d": { tcr: 91, tot: 38, sus: 84.0, adp: 54, d: [11, 7, 4], err: 18, hes: 26 }
+    };
+    let isEn = false, sessions = 0;
+
+    function render() {
+      const p = document.getElementById("period").value;
+      const d = data[p];
+      document.getElementById("tcr").textContent = (d.tcr + Math.min(sessions, 4)) + "%";
+      document.getElementById("tot").textContent = Math.max(25, d.tot - sessions) + "s";
+      document.getElementById("sus").textContent = (d.sus + sessions * 0.3).toFixed(1);
+      document.getElementById("adp").textContent = d.adp + sessions;
+      document.getElementById("errVal").textContent = d.err;
+      document.getElementById("hesVal").textContent = d.hes + Math.floor(sessions / 2);
+      d.d.forEach((v, i) => {
+        document.getElementById("d" + (i + 1)).textContent = v + "%";
+        document.getElementById("b" + (i + 1)).style.width = v + "%";
+      });
+    }
+
+    document.getElementById("period").onchange = render;
+    document.getElementById("hcBtn").onclick = () => document.body.classList.toggle("hc");
+    document.getElementById("simBtn").onclick = () => { sessions++; render(); };
+    document.getElementById("langBtn").onclick = () => {
+      isEn = !isEn;
+      document.documentElement.lang = isEn ? "en" : "ar";
+      document.documentElement.dir = isEn ? "ltr" : "rtl";
+      document.getElementById("title").textContent = isEn ? "Post-Launch UX Monitoring Dashboard (Mock Data)" : "لوحة مراقبة تجربة المستخدم (Mock Data)";
+      document.getElementById("tag").textContent = isEn ? "HCI 2011 • Phase 4 • Not connected to Firebase" : "HCI 2011 • Phase 4 • غير مربوط بـ Firebase";
+      document.getElementById("l1").textContent = isEn ? "Task Completion Rate" : "نسبة إتمام المهام";
+      document.getElementById("l2").textContent = isEn ? "Avg. Time-on-Task" : "متوسط زمن المهمة";
+      document.getElementById("l3").textContent = isEn ? "Rolling SUS Score" : "درجة SUS المتحركة";
+      document.getElementById("l4").textContent = isEn ? "Adaptive UI Triggers" : "تفعيل الواجهة التكيفية";
+      document.getElementById("hDrop").textContent = isEn ? "Drop-off Screens" : "شاشات التسرب (Drop-off Screens)";
+      document.getElementById("hAi").textContent = isEn ? "Interaction & AI Metrics" : "مؤشرات التفاعل والذكاء الاصطناعي";
+      document.getElementById("errLbl").textContent = isEn ? "Repeated Form Errors:" : "تكرار أخطاء النماذج:";
+      document.getElementById("hesLbl").textContent = isEn ? "Dwell / Hesitation Alerts:" : "تنبيهات التردد / البطء (Dwell-time):";
+      document.getElementById("senLbl").textContent = isEn ? "Feedback Sentiment:" : "مشاعر التقييمات:";
+      document.getElementById("senVal").textContent = isEn ? "Positive 78% • Neutral 15% • Negative 7%" : "إيجابي 78% • محايد 15% • سلبي 7%";
+    };
+    render();
+  </script>
+</body>
+</html>
